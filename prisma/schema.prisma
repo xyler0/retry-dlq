@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Job {
+  id              String    @id @default(cuid())
+  jobId           String    @unique @map("job_id")
+  queueName       String    @map("queue_name")
+  payload         String
+  status          String    @default("pending")
+  failureType     String?   @map("failure_type")
+  error           String?
+  attempts        Int       @default(0)
+  maxAttempts     Int       @default(3) @map("max_attempts")
+  requestId       String?   @map("request_id")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  completedAt     DateTime? @map("completed_at")
+  movedToDlqAt    DateTime? @map("moved_to_dlq_at")
+
+  @@map("jobs")
+  @@index([queueName])
+  @@index([status])
+  @@index([requestId])
+}
+
+model DlqJob {
+  id              String    @id @default(cuid())
+  originalJobId   String    @map("original_job_id")
+  queueName       String    @map("queue_name")
+  payload         String
+  failureType     String    @map("failure_type")
+  error           String
+  attempts        Int
+  requestId       String?   @map("request_id")
+  metadata        String?
+  createdAt       DateTime  @default(now()) @map("created_at")
+  requeuedAt      DateTime? @map("requeued_at")
+
+  @@map("dlq_jobs")
+  @@index([queueName])
+  @@index([failureType])
+  @@index([createdAt])
+}
