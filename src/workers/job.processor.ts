@@ -76,7 +76,7 @@ export class MainProcessor extends WorkerHost {
         failureType,
         error: error.message,
         attempts: job.attemptsMade,
-        requestId: dbJob.requestId,
+        requestId: dbJob.requestId ?? undefined,
         metadata: JSON.stringify({
           lastAttemptAt: new Date(),
           stackTrace: error.stack,

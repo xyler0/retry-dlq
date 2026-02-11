@@ -16,8 +16,10 @@ export class JobService {
     private jobRepo: JobRepository,
     private config: ConfigService,
   ) {
-    this.maxRetries = this.config.get('MAX_RETRY_ATTEMPTS', 3);
-    this.baseDelay = this.config.get('RETRY_BASE_DELAY', 1000);
+    const maxRetries = Number(this.config.get('MAX_RETRY_ATTEMPTS', 3));
+    const baseDelay = Number(this.config.get('RETRY_BASE_DELAY', 1000));
+    this.maxRetries = Number.isFinite(maxRetries) ? maxRetries : 3;
+    this.baseDelay = Number.isFinite(baseDelay) ? baseDelay : 1000;
   }
 
   async enqueueJob(dto: EnqueueJobDto): Promise<JobStatusDto> {
@@ -92,7 +94,7 @@ export class JobService {
       jobId: job.id!,
       queueName: dlqJob.queueName,
       payload: dlqJob.payload,
-      requestId: dlqJob.requestId,
+      requestId: dlqJob.requestId ?? undefined,
       maxAttempts: this.maxRetries,
     });
 
